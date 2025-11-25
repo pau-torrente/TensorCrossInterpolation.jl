@@ -170,7 +170,7 @@ end
 
 function reconstractglobalpivotsfromijset(
     localdims::Union{Vector{Int},NTuple{N,Int}},
-    Isets::Vector{Vector{MultiIndex}}, 
+    Isets::Vector{Vector{MultiIndex}},
     Jsets::Vector{Vector{MultiIndex}}
 ) where {N}
     pivots = []
@@ -294,9 +294,9 @@ function filltensor(
     Iset::Vector{MultiIndex},
     Jset::Vector{MultiIndex},
     ::Val{M}
-)::Array{ValueType,M+2} where {ValueType,M}
+)::Array{ValueType,M + 2} where {ValueType,M}
     if length(Iset) * length(Jset) == 0
-        return Array{ValueType,M+2}(undef, ntuple(i->0, M+2)...)
+        return Array{ValueType,M + 2}(undef, ntuple(i -> 0, M + 2)...)
     end
 
     N = length(localdims)
@@ -354,7 +354,7 @@ function sweep0site!(
         leftorthogonal=true
     )
 
-    ndiag = sum(abs(F.lu.U[i,i]) > abstol && abs(F.lu.U[i,i]/F.lu.U[1,1]) > reltol for i in eachindex(diag(F.lu.U)))
+    ndiag = sum(abs(F.lu.U[i, i]) > abstol && abs(F.lu.U[i, i] / F.lu.U[1, 1]) > reltol for i in eachindex(diag(F.lu.U)))
 
     tci.Iset[b+1] = tci.Iset[b+1][rowindices(F)[1:ndiag]]
     tci.Jset[b] = tci.Jset[b][colindices(F)[1:ndiag]]
@@ -377,7 +377,7 @@ function setsitetensor!(
     updatemaxsample!(tci, Pi1)
 
     if (leftorthogonal && b == length(tci)) ||
-        (!leftorthogonal && b == 1)
+       (!leftorthogonal && b == 1)
         setsitetensor!(tci, b, Pi1)
         return tci.sitetensors[b]
     end
@@ -454,7 +454,7 @@ function sweep1site!(
             (tci.localdims[begin], length(tci.Jset[begin]))
         end
         localtensor = reshape(filltensor(
-            ValueType, f, tci.localdims, tci.Iset[lastupdateindex], tci.Jset[lastupdateindex], Val(1)), shape)
+                ValueType, f, tci.localdims, tci.Iset[lastupdateindex], tci.Jset[lastupdateindex], Val(1)), shape)
         setsitetensor!(tci, lastupdateindex, localtensor)
     end
     nothing
@@ -530,7 +530,7 @@ function updatepivots!(
         t1 = time_ns()
         Pi = reshape(
             filltensor(ValueType, f, tci.localdims,
-            Icombined, Jcombined, Val(0)),
+                Icombined, Jcombined, Val(0)),
             length(Icombined), length(Jcombined)
         )
         t2 = time_ns()
@@ -574,7 +574,7 @@ function updatepivots!(
         if npivots(res) == 0
             Pi = reshape(
                 filltensor(ValueType, f, tci.localdims,
-                Icombined, Jcombined, Val(0)),
+                    Icombined, Jcombined, Val(0)),
                 length(Icombined), length(Jcombined)
             )
             updatemaxsample!(tci, Pi)
@@ -700,8 +700,8 @@ See also: [`crossinterpolate2`](@ref), [`optfirstpivot`](@ref), [`CachedFunction
 function optimize!(
     tci::TensorCI2{ValueType},
     f;
-    tolerance::Union{Float64, Nothing}=nothing,
-    pivottolerance::Union{Float64, Nothing}=nothing,
+    tolerance::Union{Float64,Nothing}=nothing,
+    pivottolerance::Union{Float64,Nothing}=nothing,
     maxbonddim::Int=typemax(Int),
     maxiter::Int=20,
     sweepstrategy::Symbol=:backandforth,
@@ -710,7 +710,7 @@ function optimize!(
     loginterval::Int=10,
     normalizeerror::Bool=true,
     ncheckhistory::Int=3,
-    globalpivotfinder::Union{AbstractGlobalPivotFinder, Nothing}=nothing,
+    globalpivotfinder::Union{AbstractGlobalPivotFinder,Nothing}=nothing,
     maxnglobalpivot::Int=5,
     nsearchglobalpivot::Int=5,
     tolmarginglobalsearch::Float64=10.0,
@@ -767,7 +767,7 @@ function optimize!(
     globalpivots = MultiIndex[]
     for iter in 1:maxiter
         errornormalization = normalizeerror ? tci.maxsamplevalue : 1.0
-        abstol = tol * errornormalization;
+        abstol = tol * errornormalization
 
         if verbosity > 1
             println("  Walltime $(1e-9*(time_ns() - tstart)) sec: starting 2site sweep")
@@ -776,7 +776,7 @@ function optimize!(
 
         sweep2site!(
             tci, f, 2;
-            iter1 = 1,
+            iter1=1,
             abstol=abstol,
             maxbonddim=maxbonddim,
             pivotsearch=pivotsearch,
@@ -784,7 +784,7 @@ function optimize!(
             verbosity=verbosity,
             sweepstrategy=sweepstrategy,
             fillsitetensors=true
-            )
+        )
         if verbosity > 0 && length(globalpivots) > 0 && mod(iter, loginterval) == 0
             abserr = [abs(evaluate(tci, p) - f(p)) for p in globalpivots]
             nrejections = length(abserr .> abstol)
@@ -836,7 +836,7 @@ function optimize!(
     #            or the bond dimension exceeds maxbonddim
     #  (2) Compute site tensors
     errornormalization = normalizeerror ? tci.maxsamplevalue : 1.0
-    abstol = tol * errornormalization;
+    abstol = tol * errornormalization
     sweep1site!(
         tci,
         f,
@@ -958,8 +958,8 @@ Search global pivots where the interpolation error exceeds `abstol`.
 function searchglobalpivots(
     tci::TensorCI2{ValueType}, f, abstol;
     verbosity::Int=0,
-    nsearch::Int = 100,
-    maxnglobalpivot::Int = 5
+    nsearch::Int=100,
+    maxnglobalpivot::Int=5
 )::Vector{MultiIndex} where {ValueType}
     if nsearch == 0 || maxnglobalpivot == 0
         return MultiIndex[]
@@ -972,7 +972,7 @@ function searchglobalpivots(
     pivots = Dict{Float64,MultiIndex}()
     ttcache = TTCache(tci)
     for _ in 1:nsearch
-        pivot, error = _floatingzone(ttcache, f; earlystoptol = 10 * abstol, nsweeps=100)
+        pivot, error = _floatingzone(ttcache, f; earlystoptol=10 * abstol, nsweeps=100)
         if error > abstol
             pivots[error] = pivot
         end
@@ -993,5 +993,5 @@ function searchglobalpivots(
         println("  Found $(length(pivots)) global pivots: max error $(maxerr)")
     end
 
-    return [p for (_,p) in pivots]
+    return [p for (_, p) in pivots]
 end

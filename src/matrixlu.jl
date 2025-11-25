@@ -3,8 +3,8 @@ function submatrixargmax(
     A::AbstractMatrix{T},
     rows::Union{AbstractVector,UnitRange},
     cols::Union{AbstractVector,UnitRange};
-    colmask::Function=x->true,
-    rowmask::Function=x->true
+    colmask::Function=x -> true,
+    rowmask::Function=x -> true
 ) where {T}
     m = typemin(f(first(A)))
     !isempty(rows) || throw(ArgumentError("rows must not be empty"))
@@ -39,7 +39,7 @@ function submatrixargmax(
     return submatrixargmax(identity, A, rows, cols)
 end
 
-function submatrixargmax(f::Function, A::AbstractMatrix, rows, cols; colmask::Function=x->true, rowmask::Function=x->true)
+function submatrixargmax(f::Function, A::AbstractMatrix, rows, cols; colmask::Function=x -> true, rowmask::Function=x -> true)
     function convertarg(arg::Int, size::Int)
         return [arg]
     end
@@ -60,7 +60,7 @@ function submatrixargmax(A::AbstractMatrix, rows, cols)
 end
 
 
-function submatrixargmax(f::Function, A::AbstractMatrix, startindex::Int; colmask::Function=x->true, rowmask::Function=x->true)
+function submatrixargmax(f::Function, A::AbstractMatrix, startindex::Int; colmask::Function=x -> true, rowmask::Function=x -> true)
     return submatrixargmax(f, A, startindex:size(A, 1), startindex:size(A, 2); colmask=colmask, rowmask=rowmask)
 end
 
@@ -145,7 +145,7 @@ function _optimizerrlu!(
     reltol::Number=1e-14,
     abstol::Number=0.0
 ) where {T}
-    maxrank = min(maxrank, size(A, 1), size(A, 2))
+    maxrank = min(maxrank, size(A, 1), size(A, 2)) #limit the maxrank if the given matrix is smaller
     maxerror = 0.0
     while lu.npivot < maxrank
         k = lu.npivot + 1
@@ -436,10 +436,10 @@ Return x
 
 Note: Not optimized for performance
 """
-function solve(L::Matrix{T}, U::Matrix{T}, b::Matrix{T}) where{T}
+function solve(L::Matrix{T}, U::Matrix{T}, b::Matrix{T}) where {T}
     N1, N2, N3 = size(L, 1), size(L, 2), size(U, 2)
     M = size(b, 2)
-    
+
     # Solve Ly = b
     y = zeros(T, N2, M)
     for i = 1:N2
@@ -471,7 +471,7 @@ end
 """
 Override solving Ax = b using LU decomposition
 """
-function Base.:\(A::rrLU{T}, b::AbstractMatrix{T}) where{T}
+function Base.:\(A::rrLU{T}, b::AbstractMatrix{T}) where {T}
     size(A, 1) == size(A, 2) || error("Matrix must be square.")
     A.npivot == size(A, 1) || error("rank-deficient matrix is not supportred!")
     b_perm = b[A.rowpermutation, :]
@@ -484,7 +484,7 @@ function Base.:\(A::rrLU{T}, b::AbstractMatrix{T}) where{T}
 end
 
 
-function Base.transpose(A::rrLU{T}) where{T}
+function Base.transpose(A::rrLU{T}) where {T}
     return rrLU(
         A.colpermutation, A.rowpermutation,
         Matrix(transpose(A.U)), Matrix(transpose(A.L)), !A.leftorthogonal, A.npivot, A.error)
